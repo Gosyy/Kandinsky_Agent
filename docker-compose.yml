@@ -1,0 +1,26 @@
+services:
+  kandinsky-http:
+    build: .
+    container_name: kandinsky-http
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_ID: kandinskylab/Kandinsky-5.0-T2I-Lite-sft-Diffusers
+      PRELOAD_MODEL: "false"
+      ENABLE_CPU_OFFLOAD: "false"
+      ENABLE_VAE_TILING: "true"
+      EMPTY_CACHE_AFTER_REQUEST: "false"
+      TORCH_DTYPE: bfloat16
+      MODEL_CACHE_DIR: /models/hf
+      HF_HOME: /models/hf
+      # HF_TOKEN: hf_xxx
+    volumes:
+      - ./models:/models
+      - ./data:/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
